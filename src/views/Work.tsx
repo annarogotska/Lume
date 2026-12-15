@@ -6,6 +6,7 @@ import { useReveal } from "../components/useReveal";
 import { gsap, useGSAP, prefersReducedMotion } from "../anim/gsap";
 import { CASES, type CaseType } from "../data";
 import type { Go } from "../router";
+import { routeHref } from "../router";
 
 export function Work({ go }: { go: Go }) {
   const [filter, setFilter] = useState<"All" | CaseType>("All");
@@ -127,9 +128,9 @@ export function CaseDetail({ id, go }: { id: string | null; go: Go }) {
     <div className="view view-enter case-view">
       <section className="section case-head-sec">
         <div className="wrap">
-          <button className="back-link muted-8" onClick={() => go("work")}>
+          <a className="back-link muted-8" href={routeHref("work")} onClick={(e) => { e.preventDefault(); go("work"); }}>
             {Ic.arrow({ style: { transform: "rotate(180deg)", width: "1rem", height: "1rem" } })} All work
-          </button>
+          </a>
           <div className="case-meta-top">
             <span className="tag liquid-glass">{c.type}</span>
             <span className="muted-2">{c.sector}</span>
@@ -272,10 +273,10 @@ export function CaseDetail({ id, go }: { id: string | null; go: Go }) {
             </h2>
             <p className="case-cta-sub">{c.takeaway}</p>
             <div className="case-cta-actions">
-              <button className="case-cta-btn hover-pop" onClick={() => go("contact")}>
+              <a className="case-cta-btn hover-pop" href={routeHref("contact")} onClick={(e) => { e.preventDefault(); go("contact"); }}>
                 Start a project
                 <span className="case-cta-arrow">{Ic.arrowUpRight()}</span>
-              </button>
+              </a>
             </div>
           </div>
         </div>
@@ -284,7 +285,7 @@ export function CaseDetail({ id, go }: { id: string | null; go: Go }) {
       {/* next */}
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap">
-          <button className="next-case liquid-glass-strong hover-pop" onClick={() => go("case", next.id)}>
+          <a className="next-case liquid-glass-strong hover-pop" href={routeHref("case", next.id)} onClick={(e) => { e.preventDefault(); go("case", next.id); }}>
             <div className="next-case-text">
               <span className="eyebrow">Next project</span>
               <h2 className="h-sec">{next.title}</h2>
@@ -293,7 +294,7 @@ export function CaseDetail({ id, go }: { id: string | null; go: Go }) {
               <Media src={next.cover} alt={next.client} />
               <span className="next-case-arrow">{Ic.arrow()}</span>
             </div>
-          </button>
+          </a>
         </div>
       </section>
     </div>

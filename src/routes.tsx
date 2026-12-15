@@ -3,7 +3,7 @@ import type { FC } from "react";
 import { useOutletContext, useParams } from "react-router-dom";
 import type { RouteRecord } from "vite-react-ssg";
 import { Head } from "vite-react-ssg";
-import { globalSchema, breadcrumbSchema, postSchemaGraph, svcSchemaGraph } from "./lib/schema";
+import { breadcrumbSchema, postSchemaGraph, svcSchemaGraph } from "./lib/schema";
 import { Layout } from "./Layout";
 import { Home } from "./views/Home";
 import { Work, CaseDetail } from "./views/Work";
@@ -13,6 +13,7 @@ import { Blog, PostDetail } from "./views/Blog";
 import { Process } from "./views/Process";
 import { Contact } from "./views/Contact";
 import { ThankYou } from "./views/ThankYou";
+import { NotFound } from "./views/NotFound";
 import { CASES, SERVICES } from "./data";
 import { POSTS } from "./blog";
 import type { Go } from "./router";
@@ -24,7 +25,7 @@ function W({ C, title, desc, path }: { C: FC<{ go: Go }>; title: string; desc: s
   const go = useOutletContext<Go>();
   const isHome = path === "/";
   const schema = isHome
-    ? globalSchema
+    ? null
     : breadcrumbSchema([
         { name: "Home", path: "/" },
         { name: path.slice(1).charAt(0).toUpperCase() + path.slice(2), path },
@@ -38,7 +39,7 @@ function W({ C, title, desc, path }: { C: FC<{ go: Go }>; title: string; desc: s
         <meta property="og:title" content={title} />
         <meta property="og:description" content={desc} />
         <meta property="og:url" content={`${BASE}${path}`} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+        {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />}
       </Head>
       <C go={go} />
     </>
@@ -49,12 +50,13 @@ function CasePage() {
   const go = useOutletContext<Go>();
   const { id } = useParams<{ id: string }>();
   const c = CASES.find((x) => x.id === id);
-  const title = c ? `${c.title} — Nuvel` : "Case study — Nuvel";
-  const desc = c?.tldr ?? "A Nuvel case study — the challenge, the approach and the result.";
+  if (!c) return <NotFound go={go} />;
+  const title = `${c.title} — Nuvel`;
+  const desc = c.tldr;
   const schema = breadcrumbSchema([
     { name: "Home", path: "/" },
     { name: "Work", path: "/work" },
-    { name: c?.title ?? "Case study", path: `/case/${id ?? ""}` },
+    { name: c.title, path: `/case/${c.id}` },
   ]);
   return (
     <>
@@ -64,6 +66,9 @@ function CasePage() {
         <link rel="canonical" href={`${BASE}/case/${id}`} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={desc} />
+        <meta property="og:url" content={`${BASE}/case/${id}`} />
+        <meta property="og:image" content={`${BASE}${c.cover}`} />
+        <meta name="twitter:image" content={`${BASE}${c.cover}`} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       </Head>
       <CaseDetail go={go} id={id ?? null} />
@@ -75,9 +80,10 @@ function ServicePage() {
   const go = useOutletContext<Go>();
   const { id } = useParams<{ id: string }>();
   const s = SERVICES.find((x) => x.key === id);
-  const title = s?.detail.seoTitle ?? "Services — Nuvel";
-  const desc = s?.detail.seoDesc ?? "A Nuvel service — designed, built and shipped fast.";
-  const schema = s ? svcSchemaGraph(s) : null;
+  if (!s) return <NotFound go={go} />;
+  const title = s.detail.seoTitle;
+  const desc = s.detail.seoDesc;
+  const schema = svcSchemaGraph(s);
   return (
     <>
       <Head>
@@ -86,7 +92,8 @@ function ServicePage() {
         <link rel="canonical" href={`${BASE}/service/${id}`} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={desc} />
-        {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />}
+        <meta property="og:url" content={`${BASE}/service/${id}`} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       </Head>
       <ServiceDetail go={go} id={id ?? null} />
     </>
@@ -98,13 +105,19 @@ function ThankYouPage() {
   return <ThankYou go={go} />;
 }
 
+function NotFoundPage() {
+  const go = useOutletContext<Go>();
+  return <NotFound go={go} />;
+}
+
 function PostPage() {
   const go = useOutletContext<Go>();
   const { id } = useParams<{ id: string }>();
   const post = POSTS.find((x) => x.slug === id);
-  const title = post?.seoTitle ?? "Journal — Nuvel";
-  const desc = post?.seoDesc ?? "An article from Nuvel — a design & build studio.";
-  const schema = post ? postSchemaGraph(post) : null;
+  if (!post) return <NotFound go={go} />;
+  const title = post.seoTitle;
+  const desc = post.seoDesc;
+  const schema = postSchemaGraph(post);
   return (
     <>
       <Head>
@@ -113,7 +126,8 @@ function PostPage() {
         <link rel="canonical" href={`${BASE}/post/${id}`} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={desc} />
-        {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />}
+        <meta property="og:url" content={`${BASE}/post/${id}`} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       </Head>
       <PostDetail go={go} id={id ?? null} />
     </>
@@ -221,6 +235,8 @@ export const routes: RouteRecord[] = [
           </>
         ),
       },
+      { path: "404", element: <NotFoundPage /> },
+      { path: "*", element: <NotFoundPage /> },
     ],
   },
 ];

@@ -129,8 +129,8 @@ image-slot { --is-bg: transparent; }
 @media (max-width: 860px) { .foot-links { justify-content: start; } }
 .foot-col { display: flex; flex-direction: column; gap: 0.85rem; align-items: flex-start; }
 .foot-col .eyebrow { margin-bottom: 0.35rem; }
-.foot-col button:not(.foot-link), .foot-col span:not(.eyebrow) { font-size: 0.92rem; text-align: left; transition: color 0.25s; }
-.foot-col button:not(.foot-link):hover { color: #fff; }
+.foot-col a:not(.foot-link), .foot-col span:not(.eyebrow) { font-size: 0.92rem; text-align: left; transition: color 0.25s; }
+.foot-col a:not(.foot-link):hover { color: #fff; }
 .foot-link { display: inline-flex; align-items: center; gap: 0.5rem; align-self: flex-start;
   background: #fff; color: #0d0d14 !important; font-weight: 600; font-size: 0.9rem;
   padding: 0.7rem 1.3rem; border-radius: 999px; transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease); }

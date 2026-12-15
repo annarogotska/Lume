@@ -2,6 +2,13 @@ Options -MultiViews
 RewriteEngine On
 RewriteBase /
 
+# Real 404 status for unknown URLs (page is pre-rendered by the build)
+ErrorDocument 404 /404.html
+
+# 301: www → bare domain
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
 # Cache control
 # HTML files must never be cached: each deploy changes the manifest hash they reference,
 # a stale HTML pointing at a gone manifest hash crashes the app with "<!DOCTYPE is not valid JSON"
@@ -19,6 +26,11 @@ RewriteBase /
 # Redirect /thankyou → /thank-you (Google Ads verification uses no-hyphen variant)
 RewriteRule ^thankyou$ /thank-you [R=301,L]
 
+# 301: folder-only URLs have no page of their own (they used to redirect-loop)
+RewriteRule ^case/?$ /work [R=301,L]
+RewriteRule ^post/?$ /blog [R=301,L]
+RewriteRule ^service/?$ /services [R=301,L]
+
 # 301: strip trailing slash from all paths except root
 RewriteCond %{REQUEST_URI} !^/$
 RewriteRule ^(.+)/$ /$1 [R=301,L]
@@ -32,6 +44,3 @@ RewriteRule ^ - [L]
 # SSG: serve pre-rendered HTML (e.g. /post/slug → post/slug.html)
 RewriteCond %{REQUEST_FILENAME}\.html -f
 RewriteRule ^(.+?)/?$ $1.html [L]
-
-# SPA fallback for any unmatched route
-RewriteRule . /index.html [L]

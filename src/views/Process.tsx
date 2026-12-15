@@ -3,6 +3,7 @@ import { useReveal } from "../components/useReveal";
 import { Ghost } from "../components/ui";
 import { PROCESS, PRINCIPLES, TOOLS, FAQ } from "../data";
 import type { Go } from "../router";
+import { routeHref } from "../router";
 
 export function Process({ go }: { go: Go }) {
   useReveal([]);
@@ -47,7 +48,7 @@ export function Process({ go }: { go: Go }) {
           </div>
           <div className="proc-inline-cta reveal">
             <span className="muted">See this two-week process applied to real websites and platforms.</span>
-            <Ghost onClick={() => go("work")} icon="arrow">
+            <Ghost href={routeHref("work")} onClick={() => go("work")} icon="arrow">
               See the work
             </Ghost>
           </div>
@@ -114,9 +115,9 @@ export function Process({ go }: { go: Go }) {
               <p className="muted">
                 The things people ask before we start. Anything else — just reach out.
               </p>
-              <button className="faq-cta" onClick={() => go("contact")}>
+              <a className="faq-cta" href={routeHref("contact")} onClick={(e) => { e.preventDefault(); go("contact"); }}>
                 Ask us anything <span aria-hidden="true">→</span>
-              </button>
+              </a>
             </div>
             <div className="faq-list">
               {FAQ.map((f) => (

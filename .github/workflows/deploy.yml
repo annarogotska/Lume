@@ -1,4 +1,4 @@
-name: Build & deploy to Spaceship
+name: Build & deploy to own server
 
 on:
   push:
@@ -11,6 +11,10 @@ concurrency:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  DEPLOY_HOST: 2.29.148.39
+  # "deploy" may only run rsync (rrsync) inside /opt/sites; paths are relative to it.
+  DEPLOY_USER: deploy
+  DOMAIN: nuvel.studio
 
 jobs:
   deploy:
@@ -35,17 +39,28 @@ jobs:
       - name: Build (SSG)
         run: npm run build
 
-      - name: FTP deploy
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftp
-          port: 21
-          local-dir: ./dist/
-          server-dir: ./
-          log-level: verbose
-          exclude: |
-            **/.vite/**
-            **/node_modules/**
+      - name: Check build output
+        run: |
+          test -f dist/index.html
+          test -f dist/404.html
+          test -f dist/sitemap.xml
+          test -f dist/robots.txt
+
+      - name: Set up SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Deploy via rsync
+        run: |
+          rsync -az --delete \
+            --exclude='.git' --exclude='node_modules' --exclude='.DS_Store' \
+            --exclude='.vite' --exclude='.htaccess' \
+            -e "ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+            dist/ "$DEPLOY_USER@$DEPLOY_HOST:$DOMAIN/"   # = /opt/sites/$DOMAIN/
+
+      - name: Notify IndexNow
+        continue-on-error: true
+        run: node scripts/indexnow.mjs

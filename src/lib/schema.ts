@@ -8,8 +8,19 @@ const org = {
   "@id": ORG_ID,
   "name": "Nuvel",
   "url": BASE,
-  "logo": { "@type": "ImageObject", "url": `${BASE}/og.png` },
-  "description": "A design & build studio shipping whole websites and platforms in one to two weeks.",
+  "logo": { "@type": "ImageObject", "url": `${BASE}/apple-touch-icon.png` },
+  "image": `${BASE}/og.png`,
+  "description": "A design & build studio shipping fast, SEO-ready websites and platforms in one to two weeks.",
+  "slogan": "Design at the speed of thought",
+  "areaServed": "Worldwide",
+  "knowsAbout": ["Web Design", "Web Development", "Brand Identity", "Design Systems", "E-commerce", "Product Design", "Fintech UI", "Web3 UI"],
+  "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "Design & Build Services",
+    "itemListElement": ["Website Design & Development", "Platforms & CRM Design", "Brand Identity & Design Systems"].map(
+      (name) => ({ "@type": "Offer", "itemOffered": { "@type": "Service", name } }),
+    ),
+  },
 };
 
 export const globalSchema = {
@@ -53,6 +64,7 @@ export function postSchemaGraph(post: {
         "@id": `${BASE}/post/${post.slug}/#article`,
         "headline": post.title,
         "description": post.seoDesc,
+        "image": `${BASE}/og.png`,
         "datePublished": post.date,
         "dateModified": post.date,
         "author": { "@id": ORG_ID },

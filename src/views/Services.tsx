@@ -4,6 +4,7 @@ import { CtaBand } from "../components/ui";
 import { useReveal } from "../components/useReveal";
 import { SERVICES } from "../data";
 import type { Go } from "../router";
+import { routeHref } from "../router";
 
 const ENGAGEMENTS = [
   { t: "Sprint", d: "One focused thing, shipped. A landing page, a redesign, a single CRM module — scoped tight and live in days, not quarters.", m: "From 1 week" },
@@ -84,11 +85,11 @@ export function Services({ go }: { go: Go }) {
           </div>
           <div className="engage-list">
             {ENGAGEMENTS.map((e, i) => (
-              <button
+              <a
                 className="engage-row reveal"
                 data-delay={i * 80}
                 key={e.t}
-                onClick={() => go("contact")}
+                href={routeHref("contact")} onClick={(e) => { e.preventDefault(); go("contact"); }}
               >
                 <span className="engage-row-n">{String(i + 1).padStart(2, "0")}</span>
                 <div className="engage-row-head">
@@ -100,7 +101,7 @@ export function Services({ go }: { go: Go }) {
                   Enquire
                   <span className="engage-arrow">{Ic.arrowUpRight()}</span>
                 </span>
-              </button>
+              </a>
             ))}
           </div>
         </div>

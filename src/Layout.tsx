@@ -1,7 +1,8 @@
 /* NUVEL — root layout: Nav + Footer + BgStage + look + theme-light toggle. */
 import { useCallback, useEffect } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import { ClientOnly } from "vite-react-ssg";
+import { ClientOnly, Head } from "vite-react-ssg";
+import { globalSchema } from "./lib/schema";
 import { BgStage } from "./components/BgStage";
 import { Nav } from "./components/Nav";
 import { Footer } from "./components/Footer";
@@ -49,6 +50,12 @@ export function Layout() {
 
   return (
     <>
+      {/* site-wide defaults; pages override og:image / twitter:image */}
+      <Head>
+        <meta property="og:image" content="https://nuvel.studio/og.png" />
+        <meta name="twitter:image" content="https://nuvel.studio/og.png" />
+        <script type="application/ld+json">{JSON.stringify(globalSchema)}</script>
+      </Head>
       <ClientOnly>{() => <BgStage on />}</ClientOnly>
       <Nav route={route} go={go} name={STUDIO.name} />
       <main id="app" key={pathname}>

@@ -3,6 +3,7 @@ import { LogoMark } from "./LogoMark";
 import { NAV } from "./Nav";
 import { STUDIO } from "../data";
 import type { Go } from "../router";
+import { routeHref } from "../router";
 
 export function Footer({ go, name }: { go: Go; name: string }) {
   const links = NAV.filter((n) => n.k !== "home");
@@ -16,9 +17,9 @@ export function Footer({ go, name }: { go: Go; name: string }) {
               Let's make it <span className="serif">fast</span> and unforgettable.
             </h2>
             <div className="foot-lead-row">
-              <button className="foot-link" onClick={() => go("contact")}>
+              <a className="foot-link" href={routeHref("contact")} onClick={(e) => { e.preventDefault(); go("contact"); }}>
                 Start a project →
-              </button>
+              </a>
               <span className="foot-status">
                 <i className="foot-dot" /> Available for new projects
               </span>
@@ -29,13 +30,13 @@ export function Footer({ go, name }: { go: Go; name: string }) {
             <nav className="foot-col">
               <span className="eyebrow">Explore</span>
               {links.map((n) => (
-                <button key={n.k} className="muted-8" onClick={() => go(n.k)}>
+                <a key={n.k} className="muted-8" href={routeHref(n.k)} onClick={(e) => { e.preventDefault(); go(n.k); }}>
                   {n.label}
-                </button>
+                </a>
               ))}
-              <button className="muted-8" onClick={() => go("blog")}>
+              <a className="muted-8" href={routeHref("blog")} onClick={(e) => { e.preventDefault(); go("blog"); }}>
                 Journal
-              </button>
+              </a>
             </nav>
 
             <div className="foot-col">
@@ -48,11 +49,11 @@ export function Footer({ go, name }: { go: Go; name: string }) {
         </div>
 
         <div className="foot-bottom muted-2">
-          <button className="foot-brand-min" onClick={() => go("home")} aria-label={name}>
+          <a className="foot-brand-min" href={routeHref("home")} onClick={(e) => { e.preventDefault(); go("home"); }} aria-label={name}>
             <LogoMark className="logo-bars" />
             <span className="foot-name">{name}</span>
             <span className="foot-copy">© {new Date().getFullYear()}</span>
-          </button>
+          </a>
           <button
             className="foot-top"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}

@@ -4,6 +4,7 @@ import { CtaBand } from "../components/ui";
 import { Ic } from "../components/icons";
 import { POSTS } from "../blog";
 import type { Go } from "../router";
+import { routeHref } from "../router";
 
 function fmtDate(iso: string) {
   const d = new Date(iso + "T00:00:00");
@@ -82,9 +83,9 @@ export function PostDetail({ id, go }: { id: string | null; go: Go }) {
           <div className="wrap">
             <span className="eyebrow">Journal</span>
             <h1 className="display page-h1">Post not found.</h1>
-            <button className="svc-explore" onClick={() => go("blog")} style={{ marginTop: "1.4rem" }}>
+            <a className="svc-explore" href={routeHref("blog")} onClick={(e) => { e.preventDefault(); go("blog"); }} style={{ marginTop: "1.4rem" }}>
               Back to the journal <span className="svc-explore-arrow">{Ic.arrowUpRight()}</span>
-            </button>
+            </a>
           </div>
         </section>
       </div>
@@ -96,9 +97,9 @@ export function PostDetail({ id, go }: { id: string | null; go: Go }) {
       <article>
         <section className="section page-head-sec post-hero">
           <div className="wrap">
-            <button className="post-back" onClick={() => go("blog")}>
+            <a className="post-back" href={routeHref("blog")} onClick={(e) => { e.preventDefault(); go("blog"); }}>
               {Ic.arrow({ style: { width: "1rem", height: "1rem", transform: "rotate(180deg)" } })} Journal
-            </button>
+            </a>
             <div className="post-head">
               <div className="blog-tags post-tags">
                 {post.tags.map((t) => (
@@ -136,7 +137,7 @@ export function PostDetail({ id, go }: { id: string | null; go: Go }) {
             </span>
             <div className="blog-grid">
               {more.map((p) => (
-                <button className="blog-card liquid-glass hover-pop reveal" key={p.slug} onClick={() => go("post", p.slug)}>
+                <a className="blog-card liquid-glass hover-pop reveal" key={p.slug} href={routeHref("post", p.slug)} onClick={(e) => { e.preventDefault(); go("post", p.slug); }}>
                   <div className="blog-card-meta">
                     <span>{fmtDate(p.date)}</span>
                     <span className="blog-dot">·</span>
@@ -152,7 +153,7 @@ export function PostDetail({ id, go }: { id: string | null; go: Go }) {
                     </div>
                     <span className="blog-card-arrow">{Ic.arrowUpRight()}</span>
                   </div>
-                </button>
+                </a>
               ))}
             </div>
           </div>
