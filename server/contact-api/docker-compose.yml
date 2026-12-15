@@ -1,0 +1,33 @@
+# Lives on the server at /opt/nuvel-api/. Traefik (coolify-proxy) routes
+# https://nuvel.studio/api/* here over the "coolify" network; no published ports.
+services:
+  api:
+    image: node:24-alpine
+    container_name: nuvel-api
+    restart: unless-stopped
+    user: "node"
+    working_dir: /app
+    command: ["node", "server.mjs"]
+    env_file: .env
+    environment:
+      DB_PATH: /data/leads.db
+      PORT: "3000"
+    volumes:
+      - ./server.mjs:/app/server.mjs:ro
+      - ./data:/data
+    networks:
+      - coolify
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  coolify:
+    external: true

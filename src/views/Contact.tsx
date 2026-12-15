@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Ic } from "../components/icons";
 import { useReveal } from "../components/useReveal";
-import { submitContact } from "../lib/supabase";
+import { submitContact } from "../lib/contact";
 import type { Go } from "../router";
 
 declare global {
@@ -115,7 +115,7 @@ export function Contact({ go }: { go: Go }) {
         loadedAt: loadedAt.current,
         turnstileToken,
       });
-      // Track successful submit (fires only after Web3Forms confirms success)
+      // Track successful submit (fires only after the API confirms success)
       track("form_submit", { form_id: "contact", project_type: form.type });
       go("thank-you");
     } catch (err) {
