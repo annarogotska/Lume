@@ -7,7 +7,6 @@
 //
 // Env (see .env.example next to this file):
 //   RESEND_API_KEY, CONTACT_TO_EMAIL, CONTACT_FROM_EMAIL  — email via Resend
-//   WEB3FORMS_KEY                                         — fallback while Resend isn't configured
 //   TURNSTILE_SECRET_KEY                                  — Cloudflare Turnstile check (skipped if unset)
 //   DB_PATH (default /data/leads.db), PORT (default 3000)
 import http from "node:http";
@@ -87,49 +86,32 @@ async function turnstileOk(token, ip) {
   return success === true;
 }
 
+// Email the studio via Resend. Returns false when Resend isn't configured or fails;
+// the browser then delivers the brief through Web3Forms itself (Web3Forms' free
+// plan only accepts browser submissions — server calls get a Cloudflare 403).
 async function notify({ name, email, type, budget, message }) {
-  const subject = `New project brief — ${name} (${type || "—"})`;
   const RESEND = env("RESEND_API_KEY");
   const TO = env("CONTACT_TO_EMAIL");
-  if (RESEND && TO) {
-    const r = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${RESEND}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: env("CONTACT_FROM_EMAIL") ?? "Nuvel <onboarding@resend.dev>",
-        to: [TO],
-        reply_to: email,
-        subject,
-        html:
-          `<h2 style="font-family:sans-serif">New brief from ${esc(name)}</h2>` +
-          `<p style="font-family:sans-serif"><b>Email:</b> ${esc(email)}<br>` +
-          `<b>Type:</b> ${esc(type) || "—"}<br>` +
-          `<b>Budget:</b> ${esc(budget) || "—"}</p>` +
-          `<p style="font-family:sans-serif"><b>Message:</b><br>${esc(message).replace(/\n/g, "<br>") || "—"}</p>`,
-      }),
-    });
-    if (r.ok) return "resend";
-    console.error("Resend error:", r.status, await r.text());
-    // fall through to Web3Forms so the lead still reaches an inbox
-  }
-  const key = env("WEB3FORMS_KEY");
-  if (!key) throw new Error("No email provider configured");
-  const r = await fetch("https://api.web3forms.com/submit", {
+  if (!RESEND || !TO) return false;
+  const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    headers: { Authorization: `Bearer ${RESEND}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      access_key: key,
-      name,
-      email,
-      subject,
-      message: [`Type: ${type || "—"}`, budget ? `Budget: ${budget}` : null, message ? `\n${message}` : null]
-        .filter(Boolean)
-        .join("\n"),
+      from: env("CONTACT_FROM_EMAIL") ?? "Nuvel <onboarding@resend.dev>",
+      to: [TO],
+      reply_to: email,
+      subject: `New project brief — ${name} (${type || "—"})`,
+      html:
+        `<h2 style="font-family:sans-serif">New brief from ${esc(name)}</h2>` +
+        `<p style="font-family:sans-serif"><b>Email:</b> ${esc(email)}<br>` +
+        `<b>Type:</b> ${esc(type) || "—"}<br>` +
+        `<b>Budget:</b> ${esc(budget) || "—"}</p>` +
+        `<p style="font-family:sans-serif"><b>Message:</b><br>${esc(message).replace(/\n/g, "<br>") || "—"}</p>`,
     }),
   });
-  const data = await r.json().catch(() => ({}));
-  if (!data.success) throw new Error(`Web3Forms error: ${data.message ?? r.status}`);
-  return "web3forms";
+  if (r.ok) return true;
+  console.error("Resend error:", r.status, await r.text());
+  return false;
 }
 
 async function handleContact(req, res) {
@@ -172,15 +154,11 @@ async function handleContact(req, res) {
     ip, String(req.headers["user-agent"] ?? "").slice(0, 500) || null,
   );
 
-  try {
-    setDelivery.run(await notify(lead), id);
-  } catch (e) {
-    // The lead is saved; report failure so the visitor can use email instead.
-    console.error(`Lead #${id} saved but not emailed:`, e.message);
-    setDelivery.run("failed", id);
-    return send(res, 502, { error: "Could not send right now — please email us directly." });
-  }
-  return send(res, 200, { ok: true });
+  let emailed = false;
+  try { emailed = await notify(lead); } catch (e) { console.error("Resend request failed:", e.message); }
+  setDelivery.run(emailed ? "resend" : "client", id);
+  // emailed:false → the browser sends the brief via Web3Forms (see src/lib/contact.ts).
+  return send(res, 200, { ok: true, emailed });
 }
 
 http
